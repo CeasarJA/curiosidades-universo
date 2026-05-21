@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+  <meta name="format-detection" content="telephone=no">
+  <title>Curiosidades do Universo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { width:100%; min-height:100%; overflow-x:hidden; background:#0f0c29; }
+    body { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    button { font: inherit; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+
+    #app {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      color: white;
+      position: relative;
+      overflow: hidden;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    }
+    .stars { position: absolute; top:0;left:0;right:0;bottom:0; pointer-events:none; z-index:0; }
+    .star { position:absolute; border-radius:50%; background:white; animation: twinkle 3s infinite alternate; }
+    @keyframes twinkle { from{opacity:.2;transform:scale(1)} to{opacity:1;transform:scale(1.4)} }
+    .header { text-align:center; padding:36px 18px 16px; position:relative; z-index:1; }
+    .header h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(25px, 8vw, 44px);
+      font-weight: 700;
+      background: linear-gradient(90deg,#f9c74f,#f3722c,#f8961e,#90be6d,#43aa8b,#577590,#f9c74f);
+      background-size:300% auto;
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:#f9c74f;
+      -webkit-text-fill-color:transparent;
+      animation: rainbow 4s linear infinite;
+      line-height: 1.15;
+      overflow-wrap: break-word;
+    }
+    @supports not (-webkit-background-clip:text) { .header h1 { color:#f9c74f; } }
+    @keyframes rainbow { 0%{background-position:0% center} 100%{background-position:300% center} }
+    .header p { color:rgba(255,255,255,.65); font-size:14px; margin-top:8px; line-height:1.4; }
+
+    .categories { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; padding:16px 14px; position:relative; z-index:1; }
+    .cat-btn { padding:9px 16px; border:2px solid rgba(249,199,79,.35); border-radius:50px; background:transparent; color:rgba(255,255,255,.8); font-size:13px; font-weight:bold; cursor:pointer; min-height:40px; }
+    .cat-btn.active { background:linear-gradient(135deg,#f9c74f,#f3722c); border-color:transparent; color:white; box-shadow:0 8px 25px rgba(0,0,0,.35); }
+
+    .counter { text-align:center; color:rgba(255,255,255,.5); font-size:12px; margin-bottom:16px; position:relative; z-index:1; }
+    .counter span { color:#f9c74f; font-weight:bold; }
+    .progress-bar { height:3px; width:0%; background:linear-gradient(90deg,#f9c74f,#f3722c,#90be6d,#43aa8b); transition:width .6s ease; border-radius:2px; position:relative; z-index:1; }
+
+    .card-area { width:100%; max-width:660px; margin:0 auto; padding:8px 16px 40px; position:relative; z-index:1; }
+    .fact-card {
+      border-radius:20px;
+      padding:26px;
+      margin-bottom:14px;
+      cursor:pointer;
+      position:relative;
+      overflow:hidden;
+      border:1.5px solid rgba(255,255,255,.18);
+      background:rgba(255,255,255,.08);
+      box-shadow:0 10px 35px rgba(0,0,0,.18);
+      user-select:none;
+      -webkit-user-select:none;
+      touch-action: manipulation;
+    }
+    .fact-card:active { transform: scale(.99); }
+    .fact-emoji { font-size:40px; margin-bottom:12px; display:block; }
+    .fact-category { font-size:11px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; opacity:.85; margin-bottom:8px; color:#f9c74f; }
+    .fact-title { font-family: Georgia, 'Times New Roman', serif; font-size:clamp(18px,5vw,22px); font-weight:700; line-height:1.3; margin-bottom:12px; overflow-wrap:break-word; }
+    .fact-text { font-size:15px; line-height:1.65; opacity:.9; overflow-wrap:break-word; }
+    .fact-extra { margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,255,255,.15); font-size:14px; line-height:1.55; opacity:.8; display:none; }
+    .fact-card.expanded .fact-extra { display:block; }
+    .tap-hint { font-size:11px; opacity:.5; margin-top:12px; }
+    .seen-badge { position:absolute; top:14px; right:14px; background:rgba(255,255,255,.15); border-radius:50%; width:26px; height:26px; display:none; align-items:center; justify-content:center; font-size:13px; }
+    .fact-card.seen .seen-badge { display:flex; }
+    .fact-card[data-cat="Animais"] { background:linear-gradient(135deg,#90be6d33,#43aa8b22); border-color:#90be6d66; }
+    .fact-card[data-cat="Ciencia"] { background:linear-gradient(135deg,#7b2d8b33,#b5179e22); border-color:#b5179e66; }
+    .fact-card[data-cat="Universo"] { background:linear-gradient(135deg,#2d1b6933,#6941c622); border-color:#9d5cf666; }
+    .fact-card[data-cat="Natureza"] { background:linear-gradient(135deg,#4361ee33,#4895ef22); border-color:#4895ef66; }
+    .fact-card[data-cat="Humanos"] { background:linear-gradient(135deg,#ff595e33,#ff924c22); border-color:#ff595e66; }
+
+    .shuffle-btn { display:block; margin:0 auto 30px; padding:13px 30px; background:linear-gradient(135deg,#f9c74f,#f3722c); border:none; border-radius:50px; color:white; font-size:14px; font-weight:bold; cursor:pointer; position:relative; z-index:1; box-shadow:0 8px 28px rgba(249,199,79,.35); min-height:44px; }
+
+    .secret-icon {
+      position:fixed;
+      bottom:calc(22px + env(safe-area-inset-bottom));
+      right:calc(22px + env(safe-area-inset-right));
+      width:54px;
+      height:54px;
+      background:#1a1a2e;
+      border-radius:50%;
+      border:2px solid rgba(249,199,79,.45);
+      cursor:pointer;
+      z-index:5000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:25px;
+      color:white;
+      box-shadow:0 8px 25px rgba(0,0,0,.45);
+    }
+    .secret-icon:active { transform:scale(.95); }
+
+    .batman-overlay { display:none; position:fixed; top:0; right:0; bottom:0; left:0; background:rgba(0,0,0,.88); z-index:6000; align-items:center; justify-content:center; padding:18px; }
+    .batman-overlay.open { display:flex; }
+    .batman-modal { background:linear-gradient(145deg,#0d0d1a,#1a1a3e); border:2px solid rgba(249,199,79,.45); border-radius:24px; padding:32px 24px; max-width:370px; width:100%; max-height:88vh; overflow-y:auto; -webkit-overflow-scrolling:touch; text-align:center; box-shadow:0 0 60px rgba(249,199,79,.16); }
+    .batman-symbol { font-size:64px; display:block; margin-bottom:8px; }
+    .batman-title { font-family:Georgia,serif; font-size:22px; color:#f9c74f; margin-bottom:6px; font-style:italic; }
+    .batman-subtitle { font-size:11px; color:rgba(255,255,255,.55); letter-spacing:3px; text-transform:uppercase; margin-bottom:18px; }
+    .batman-message { font-size:14px; line-height:1.75; color:rgba(255,255,255,.88); margin-bottom:20px; }
+    .batman-message strong { color:#f9c74f; }
+    .batman-tag { display:inline-block; background:rgba(249,199,79,.13); border:1px solid rgba(249,199,79,.35); color:#f9c74f; padding:6px 13px; border-radius:50px; font-size:12px; margin:3px; }
+    .close-btn { margin-top:18px; padding:12px 26px; background:transparent; border:1.5px solid rgba(249,199,79,.5); border-radius:50px; color:#f9c74f; font-size:13px; cursor:pointer; min-height:44px; }
+    .heart-burst, .confetti-piece { position:fixed; pointer-events:none; z-index:7000; }
+    .heart-burst { font-size:22px; animation:burst 1s forwards; }
+    @keyframes burst { 0%{opacity:1;transform:translate(-50%,-50%) scale(0)} 50%{opacity:1;transform:translate(-50%,-100%) scale(1.5)} 100%{opacity:0;transform:translate(-50%,-200%) scale(1)} }
+    .confetti-piece { font-size:18px; animation:confettiFall linear forwards; }
+    @keyframes confettiFall { 0%{opacity:1;transform:translateY(-20px) rotate(0)} 100%{opacity:0;transform:translateY(300px) rotate(720deg)} }
+
+    @media (max-width: 480px) {
+      .header { padding:32px 14px 12px; }
+      .header h1 { font-size:30px; }
+      .categories { padding:14px 10px; gap:8px; }
+      .cat-btn { padding:8px 13px; font-size:12px; }
+      .card-area { padding-left:12px; padding-right:12px; }
+      .fact-card { padding:22px 18px; border-radius:18px; }
+      .fact-text { font-size:14px; line-height:1.6; }
+      .shuffle-btn { width:calc(100% - 32px); max-width:340px; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="stars" id="stars"></div>
+  <div class="progress-bar" id="progress"></div>
+  <div class="header">
+    <h1>✨ Curiosidades do Universo</h1>
+    <p>Clique nos cards para descobrir mais segredos</p>
+  </div>
+
+  <div class="categories" id="categories">
+    <button type="button" class="cat-btn active" data-filter="Todos">Todos</button>
+    <button type="button" class="cat-btn" data-filter="Animais">Animais</button>
+    <button type="button" class="cat-btn" data-filter="Ciencia">Ciencia</button>
+    <button type="button" class="cat-btn" data-filter="Universo">Universo</button>
+    <button type="button" class="cat-btn" data-filter="Natureza">Natureza</button>
+    <button type="button" class="cat-btn" data-filter="Humanos">Humanos</button>
+  </div>
+
+  <div class="counter" id="counter"><span>12</span> curiosidades · <span>0</span> descobertas</div>
+
+  <div class="card-area" id="cards">
+    <div class="fact-card" data-cat="Animais"><div class="seen-badge">✓</div><span class="fact-emoji">🐝</span><div class="fact-category">Animais</div><div class="fact-title">Abelhas reconhecem rostos humanos</div><div class="fact-text">As abelhas conseguem reconhecer e lembrar rostos humanos — uma habilidade rara no reino animal.</div><div class="fact-extra">💡 Elas usam isso para lembrar onde encontraram flores com nectar, associando formas faciais ao alimento.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Natureza"><div class="seen-badge">✓</div><span class="fact-emoji">🌊</span><div class="fact-category">Natureza</div><div class="fact-title">O oceano tem mais objetos que estrelas</div><div class="fact-text">Existem mais artefatos historicos no fundo do oceano do que estrelas na Via Lactea — mais de 3 milhoes de naufragios nao foram descobertos ainda.</div><div class="fact-extra">💡 A Via Lactea tem cerca de 250 bilhoes de estrelas, mas os oceanos guardam mais de 3 milhoes de embarcacoes perdidas.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Ciencia"><div class="seen-badge">✓</div><span class="fact-emoji">🧠</span><div class="fact-category">Ciencia</div><div class="fact-title">Seu cerebro gera eletricidade</div><div class="fact-text">O cerebro humano produz cerca de 20 watts de energia eletrica — o suficiente para acender uma lampada de LED.</div><div class="fact-extra">💡 Essa energia vem dos neuronios disparando sinais eletricos. Bilhoes deles se comunicam enquanto voce le isso.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Universo"><div class="seen-badge">✓</div><span class="fact-emoji">🌌</span><div class="fact-category">Universo</div><div class="fact-title">Voce e feito de poeira de estrelas</div><div class="fact-text">Todos os atomos pesados no seu corpo — carbono, oxigenio, ferro — foram forjados no interior de estrelas que explodiram bilhoes de anos atras.</div><div class="fact-extra">💡 Literalmente, voce e o universo se observando.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Animais"><div class="seen-badge">✓</div><span class="fact-emoji">🦋</span><div class="fact-category">Animais</div><div class="fact-title">Borboletas provam com os pes</div><div class="fact-text">As borboletas tem receptores de sabor nas patas — elas saboreiam a planta ao pousar.</div><div class="fact-extra">💡 Os sensores nas patas sao muito sensiveis para detectar acucares.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Ciencia"><div class="seen-badge">✓</div><span class="fact-emoji">💧</span><div class="fact-category">Ciencia</div><div class="fact-title">A agua quente congela mais rapido</div><div class="fact-text">A agua quente pode congelar mais rapido que a fria em certas condicoes — o chamado efeito Mpemba.</div><div class="fact-extra">💡 Os cientistas ainda debatem exatamente por que isso acontece.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Universo"><div class="seen-badge">✓</div><span class="fact-emoji">🌙</span><div class="fact-category">Universo</div><div class="fact-title">A Lua esta se afastando de nos</div><div class="fact-text">A Lua se afasta da Terra cerca de 3,8 cm por ano.</div><div class="fact-extra">💡 Daqui a bilhoes de anos, eclipses totais do Sol serao impossiveis.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Humanos"><div class="seen-badge">✓</div><span class="fact-emoji">🎵</span><div class="fact-category">Humanos</div><div class="fact-title">Musicas grudam na cabeca por design</div><div class="fact-text">Os earworms ativam o cortex auditivo mesmo sem som externo.</div><div class="fact-extra">💡 Seu cerebro tenta completar a melodia e acaba entrando em loop.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Natureza"><div class="seen-badge">✓</div><span class="fact-emoji">🌸</span><div class="fact-category">Natureza</div><div class="fact-title">As flores sabem a hora de abrir</div><div class="fact-text">Flores de muitas especies abrem e fecham em horarios precisos.</div><div class="fact-extra">💡 Algumas plantas funcionam quase como um relogio vivo e colorido.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Animais"><div class="seen-badge">✓</div><span class="fact-emoji">🐙</span><div class="fact-category">Animais</div><div class="fact-title">Polvos tem tres coracoes</div><div class="fact-text">Dois coracoes bombeiam sangue para as branquias e um para o resto do corpo.</div><div class="fact-extra">💡 O sangue dos polvos e azul porque usa cobre em vez de ferro.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Universo"><div class="seen-badge">✓</div><span class="fact-emoji">⏳</span><div class="fact-category">Universo</div><div class="fact-title">O tempo passa mais devagar nos seus pes</div><div class="fact-text">Segundo Einstein, o tempo passa mais devagar perto de campos gravitacionais.</div><div class="fact-extra">💡 Seus pes envelhecem microscopicamente mais devagar que sua cabeca.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+    <div class="fact-card" data-cat="Humanos"><div class="seen-badge">✓</div><span class="fact-emoji">🧬</span><div class="fact-category">Humanos</div><div class="fact-title">Seu DNA esticado alcanca Plutao</div><div class="fact-text">Todo o DNA do seu corpo esticado teria bilhoes de quilometros.</div><div class="fact-extra">💡 Seria suficiente para uma viagem ate Plutao e volta com folga.</div><div class="tap-hint">👆 Clique para saber mais</div></div>
+  </div>
+
+  <button type="button" class="shuffle-btn" id="shuffleBtn">🔀 Embaralhar curiosidades</button>
+</div>
+
+<button type="button" class="secret-icon" id="secretIcon" aria-label="Abrir mensagem secreta">🦇</button>
+
+<div class="batman-overlay" id="batmanOverlay" aria-hidden="true">
+  <div class="batman-modal" role="dialog" aria-modal="true">
+    <span class="batman-symbol">🦇</span>
+    <div class="batman-title">Ei, Joara! 👋</div>
+    <div class="batman-subtitle">Mensagem secreta</div>
+    <div class="batman-message">
+      Voce encontrou o icone escondido!<br><br>
+      Tudo bem ser <strong>flamenguista</strong> — ninguem e perfeito. 😄<br><br>
+      Mas pelo menos seu gosto pelo <strong>Batman</strong> ja te coloca uns pontos a frente! O Homem-Morcego nao precisa de superpoderes, so de inteligencia e determinacao. 🖤
+    </div>
+    <div>
+      <span class="batman-tag">🔴⚫ Flamenguista</span>
+      <span class="batman-tag">🦇 Batfa</span>
+      <span class="batman-tag">✨ Incrivel</span>
+    </div>
+    <button type="button" class="close-btn" id="closeBatmanBtn">Ate a proxima, Joara 🌟</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  function ready(fn){
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, false);
+    else fn();
+  }
+
+  ready(function(){
+    var cards = Array.prototype.slice.call(document.querySelectorAll('.fact-card'));
+    var buttons = Array.prototype.slice.call(document.querySelectorAll('.cat-btn'));
+    var counter = document.getElementById('counter');
+    var progress = document.getElementById('progress');
+    var shuffleBtn = document.getElementById('shuffleBtn');
+    var secretIcon = document.getElementById('secretIcon');
+    var overlay = document.getElementById('batmanOverlay');
+    var closeBtn = document.getElementById('closeBatmanBtn');
+    var active = 'Todos';
+    var seen = {};
+
+    function bindTap(el, fn){
+      var locked = false;
+      el.addEventListener('touchend', function(e){
+        locked = true;
+        fn(e.changedTouches && e.changedTouches[0] ? e.changedTouches[0] : e);
+        setTimeout(function(){ locked = false; }, 350);
+      }, false);
+      el.addEventListener('click', function(e){
+        if(locked) return;
+        fn(e);
+      }, false);
+    }
+
+    function updateCounter(){
+      var visible = 0, seenCount = 0, k;
+      for(k in seen){ if(seen.hasOwnProperty(k)) seenCount++; }
+      cards.forEach(function(card){ if(card.style.display !== 'none') visible++; });
+      counter.innerHTML = '<span>' + visible + '</span> curiosidades · <span>' + seenCount + '</span> descobertas';
+      progress.style.width = (seenCount / cards.length * 100) + '%';
+    }
+
+    function filterCards(cat){
+      active = cat;
+      buttons.forEach(function(btn){
+        if(btn.getAttribute('data-filter') === cat) btn.className = 'cat-btn active';
+        else btn.className = 'cat-btn';
+      });
+      cards.forEach(function(card){
+        var show = cat === 'Todos' || card.getAttribute('data-cat') === cat;
+        card.style.display = show ? 'block' : 'none';
+      });
+      updateCounter();
+    }
+
+    buttons.forEach(function(btn){
+      bindTap(btn, function(){ filterCards(btn.getAttribute('data-filter')); });
+    });
+
+    cards.forEach(function(card){
+      bindTap(card, function(e){
+        card.className = card.className.indexOf('expanded') === -1 ? card.className + ' expanded' : card.className.replace(' expanded','');
+        var title = card.querySelector('.fact-title').textContent;
+        if(!seen[title]){
+          seen[title] = true;
+          card.className += ' seen';
+          spawnHeart(e.clientX || 100, e.clientY || 100);
+          updateCounter();
+        }
+        var hint = card.querySelector('.tap-hint');
+        if(hint) hint.textContent = '💫 Que incrivel, ne?';
+      });
+    });
+
+    bindTap(shuffleBtn, function(){
+      var area = document.getElementById('cards');
+      for(var i = cards.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = cards[i]; cards[i] = cards[j]; cards[j] = temp;
+      }
+      cards.forEach(function(card){ area.appendChild(card); });
+      filterCards(active);
+    });
+
+    function openBatman(){
+      overlay.className = 'batman-overlay open';
+      overlay.setAttribute('aria-hidden','false');
+      spawnConfetti();
+    }
+    function closeBatman(){
+      overlay.className = 'batman-overlay';
+      overlay.setAttribute('aria-hidden','true');
+    }
+
+    bindTap(secretIcon, openBatman);
+    bindTap(closeBtn, closeBatman);
+    overlay.addEventListener('click', function(e){ if(e.target === overlay) closeBatman(); }, false);
+    overlay.addEventListener('touchend', function(e){ if(e.target === overlay) closeBatman(); }, false);
+
+    function spawnHeart(x,y){
+      var h = document.createElement('div');
+      var arr = ['💖','✨','🌟','💫','🎯'];
+      h.className = 'heart-burst';
+      h.textContent = arr[Math.floor(Math.random()*arr.length)];
+      h.style.left = x + 'px'; h.style.top = y + 'px';
+      document.body.appendChild(h);
+      setTimeout(function(){ if(h.parentNode) h.parentNode.removeChild(h); }, 1000);
+    }
+
+    function spawnConfetti(){
+      var emojis = ['🦇','⭐','✨','🌟','🖤','💛'];
+      for(var i=0;i<16;i++){
+        (function(n){
+          setTimeout(function(){
+            var c = document.createElement('div');
+            c.className = 'confetti-piece';
+            c.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+            c.style.left = Math.random()*100 + 'vw';
+            c.style.top = '5vh';
+            c.style.animationDuration = (1.5 + Math.random()*2) + 's';
+            document.body.appendChild(c);
+            setTimeout(function(){ if(c.parentNode) c.parentNode.removeChild(c); }, 3500);
+          }, n*90);
+        })(i);
+      }
+    }
+
+    function createStars(){
+      var c = document.getElementById('stars');
+      if(!c) return;
+      for(var i=0;i<55;i++){
+        var s = document.createElement('div');
+        var sz = Math.random()*2.5+.5;
+        s.className = 'star';
+        s.style.width = sz + 'px';
+        s.style.height = sz + 'px';
+        s.style.top = Math.random()*100 + '%';
+        s.style.left = Math.random()*100 + '%';
+        s.style.animationDelay = Math.random()*4 + 's';
+        s.style.animationDuration = (2+Math.random()*3) + 's';
+        c.appendChild(s);
+      }
+    }
+    createStars();
+    updateCounter();
+  });
+})();
+</script>
+</body>
+</html>
